@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUET PG 2026 | Agricultural Science Mock Test</title>
+
+<style>
+:root{
+  --green:#176b45;
+  --light:#eaf5ee;
+  --dark:#18352a;
+  --border:#dce6df;
+  --red:#dc4545;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:#f3f7f4;
+  color:#24352c;
+}
+header{
+  background:var(--green);
+  color:white;
+  padding:20px 15px;
+  text-align:center;
+}
+header h1{margin:0 0 7px;font-size:23px}
+header p{margin:0;font-size:14px}
+.container{max-width:1150px;margin:22px auto;padding:0 14px}
+.card{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:20px;
+  margin-bottom:16px;
+  box-shadow:0 3px 12px #18352a0b;
+}
+.info{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  justify-content:space-between;
+  align-items:center;
+}
+.stat{
+  background:var(--light);
+  padding:10px 14px;
+  border-radius:9px;
+  font-weight:bold;
+}
+#timer{color:#b52e2e;font-size:20px}
+button{
+  border:0;
+  border-radius:8px;
+  padding:11px 17px;
+  cursor:pointer;
+  font-weight:bold;
+  font-size:14px;
+}
+.primary{background:var(--green);color:white}
+.secondary{background:#e8eee9;color:#234332}
+.danger{background:#c93636;color:white}
+button:disabled{opacity:.45;cursor:not-allowed}
+.layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 270px;
+  gap:16px;
+}
+.question-number{color:var(--green);font-weight:bold;margin-bottom:12px}
+.question-text{font-size:18px;line-height:1.55;font-weight:600}
+.option{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  border:1px solid var(--border);
+  padding:13px;
+  border-radius:9px;
+  margin:10px 0;
+  cursor:pointer;
+  line-height:1.45;
+}
+.option:hover{background:#f4faf6}
+.option input{margin-top:3px;accent-color:var(--green)}
+.option.selected{background:#eaf5ee;border-color:var(--green)}
+.navigation{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:20px;
+}
+.palette{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:8px;
+  margin-top:14px;
+}
+.palette button{
+  padding:9px 3px;
+  background:#edf0ed;
+  color:#333;
+}
+.palette button.current{outline:3px solid #245f42}
+.palette button.answered{background:#218653;color:white}
+.palette button.dropped{background:#777;color:white}
+.legend{font-size:12px;line-height:1.9;margin-top:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+#testArea,#resultArea{display:none}
+.result-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:12px;
+}
+.result-box{
+  background:#f0f7f2;
+  border-radius:10px;
+  padding:15px;
+  text-align:center;
+}
+.result-box strong{display:block;font-size:25px;color:var(--green);margin-top:7px}
+.review-item{
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:15px;
+  margin:12px 0;
+}
+.correct{color:#14834d;font-weight:bold}
+.wrong{color:#c73535;font-weight:bold}
+.missed{color:#9a6810;font-weight:bold}
+.dropped-text{color:#777;font-weight:bold}
+.review-option{padding:7px 10px;border-radius:6px;margin:5px 0;background:#f4f5f4}
+.review-option.right-answer{background:#e2f5e9;border:1px solid #8bc9a2}
+.review-option.user-wrong{background:#fff0f0;border:1px solid #e8aaaa}
+.small{font-size:13px;color:#64746a}
+footer{text-align:center;color:#78847d;padding:25px;font-size:13px}
+@media(max-width:760px){
+  .layout{grid-template-columns:1fr}
+  .question-text{font-size:16px}
+  .navigation button{padding:10px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>CUET PG 2026 – Agricultural Science</h1>
+  <p>Full Length Online Mock Test | 75 Questions | 90 Minutes</p>
+</header>
+
+<div class="container">
+
+  <div class="card" id="instructions">
+    <h2>Instructions</h2>
+    <ul>
+      <li>Total questions: 75</li>
+      <li>Time allowed: 90 minutes</li>
+      <li>Each question has four options.</li>
+      <li>Q15 is marked Dropped in the supplied answer key and will not be evaluated.</li>
+      <li>There is no negative marking in this practice test.</li>
+      <li>Your answers are checked in your browser after submission.</li>
+    </ul>
+    <p class="small">The test does not require login or collect personal information.</p>
+    <button class="primary" onclick="startTest()">Start Test</button>
+  </div>
+
+  <div id="testArea">
+
+    <div class="card info">
+      <div class="stat">Question: <span id="progress">1 / 75</span></div>
+      <div class="stat">Attempted: <span id="attemptedTop">0</span></div>
+      <div class="stat">Remaining: <span id="remainingTop">75</span></div>
+      <div class="stat">Time: <span id="timer">90:00</span></div>
+    </div>
+
+    <div class="layout">
+      <main class="card">
+        <div class="question-number" id="questionNumber"></div>
+        <div class="question-text" id="questionText"></div>
+        <div id="options"></div>
+
+        <div class="navigation">
+          <button class="secondary" onclick="previousQuestion()">← Previous</button>
+          <button class="secondary" onclick="clearAnswer()">Clear</button>
+          <button class="primary" onclick="nextQuestion()">Next →</button>
+        </div>
+      </main>
+
+      <aside class="card">
+        <h3>Question Palette</h3>
+        <div class="small">Select any question to navigate.</div>
+        <div class="palette" id="palette"></div>
+
+        <div class="legend">
+          <div><span class="dot" style="background:#218653"></span>Answered</div>
+          <div><span class="dot" style="background:#edf0ed;border:1px solid #aaa"></span>Not answered</div>
+          <div><span class="dot" style="background:#777"></span>Dropped question</div>
+          <div><span class="dot" style="background:white;border:2px solid #245f42"></span>Current question</div>
+        </div>
+
+        <hr style="border:0;border-top:1px solid #ddd;margin:18px 0">
+        <p><b>Attempted:</b> <span id="attemptedSide">0</span></p>
+        <p><b>Unanswered:</b> <span id="unansweredSide">75</span></p>
+        <button class="danger" style="width:100%" onclick="confirmSubmit()">Submit Test</button>
+      </aside>
+    </div>
+  </div>
+
+  <div id="resultArea">
+    <div class="card">
+      <h2>Test Result</h2>
+      <p id="resultMessage"></p>
+      <div class="result-grid">
+        <div class="result-box">Total Questions<strong>75</strong></div>
+        <div class="result-box">Evaluated<strong>74</strong></div>
+        <div class="result-box">Attempted<strong id="rAttempted">0</strong></div>
+        <div class="result-box">Missed<strong id="rMissed">0</strong></div>
+        <div class="result-box">Correct<strong id="rCorrect">0</strong></div>
+        <div class="result-box">Incorrect<strong id="rWrong">0</strong></div>
+        <div class="result-box">Score<strong id="rScore">0%</strong></div>
+        <div class="result-box">Accuracy<strong id="rAccuracy">0%</strong></div>
+        <div class="result-box">Time Taken<strong id="rTime">00:00</strong></div>
+      </div>
+      <p class="small">Score = Correct answers ÷ 74 × 100. Accuracy = Correct answers ÷ Attempted answers × 100. Q15 is excluded.</p>
+      <button class="primary" onclick="location.reload()">Retake Test</button>
+    </div>
+
+    <div class="card">
+      <h2>Question-wise Answer Review</h2>
+      <p class="small">Green indicates the correct answer. Red indicates your incorrect selection.</p>
+      <div id="review"></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>CUET PG 2026 Agricultural Science Practice Test</footer>
+
+<script>
+
+/*
+  Each question:
+  [Question text, [Option 1, Option 2, Option 3, Option 4]]
+*/
+
+const questions = [
+
+["Arrange the communication model as per Roger and Shoemaker 1971.",["A, D, E, C, B","D, E, A, B, C","A, B, E, C, D","B, C, A, E, D"]],
+["Match the hormones with their functions: Auxin, Abscisic Acid, Ethylene and Cytokinin.",["A-III, B-II, C-I, D-IV","A-IV, B-II, C-I, D-III","A-IV, B-III, C-II, D-I","A-III, B-IV, C-II, D-I"]],
+["Match the insects with their scientific names: Pod borer (Gram), White fly, Cut worm and Thrips.",["A-III, B-IV, C-I, D-II","A-IV, B-I, C-II, D-III","A-I, B-II, C-III, D-IV","A-II, B-IV, C-I, D-III"]],
+["Assertion: In soils of humid and sub-humid regions, colloidal complexes are dominated by aluminium, hydrogen and calcium ions. Reason: These ions encourage dispersion and consequently help to form aggregates.",["Both A and R are correct and R is the correct explanation of A.","Both A and R are correct but R is NOT the correct explanation of A.","A is correct but R is not correct.","A is not correct but R is correct."]],
+["Which of the following is not a key feature of Basmati Rice?",["Aroma","Grain Elongation ratio","Grain length after cooking","High amylose content"]],
+["Mango is acclaimed as the King of Fruits in the Indian continent. Which statements are true? A. Native to South and Southeast Asia. B. Ideally grown in soil pH 6.5–7.5. C. All varieties are regular bearers. D. Raised from seed or propagated vegetatively. E. Black tip is a physiological disorder.",["A, C & D Only","A, B, D & E Only","A & C Only","B, C, D & E Only"]],
+["Arrange the different stages in the disease cycle: A. Disease development and spread; B. Inoculum; C. Latent phase; D. Infection on plant; E. Appearance of symptoms.",["B, D, C, E, A","B, A, C, E, D","A, B, E, C, D","E, B, D, A, C"]],
+["Arrange the Mohr and Van Baren recognized stages of soil development in correct order: A. Verile; B. Juvenile stage; C. Initial stage; D. Senile; E. Final.",["A, B, C, D, E","C, A, B, D, E","C, D, B, A, E","C, B, A, D, E"]],
+["Assertion: Bottle gourd is an important cucurbitaceous vegetable crop grown throughout tropical and sub-tropical regions. Reason: Arka Keshav is a long-fruited variety of bottle gourd.",["Both A and R are correct and R is the correct explanation of A.","Both A and R are correct but R is NOT the correct explanation of A.","A is correct but R is not correct.","A is not correct but R is correct."]],
+["Frontline demonstrations are conducted to:",["Expose and demonstrate new technology to researchers","Expose farmers to technology at KVKs","Demonstrate old technologies","Demonstrate new technologies at farmer fields"]],
+["A disease occurring severely and confined to a small locality area is:",["Epidemic disease","Pandemic disease","Endemic disease","Sporadic disease"]],
+["Water held by soil particles at a suction of more than −31 bars is known as:",["Gravitational water","Capillary water","Hygroscopic water","Available water"]],
+["The term virus was coined by:",["Adolf Meyer","Stanley","Beijerinck","Ivanowski"]],
+["Scientific name of cotton pink bollworm is:",["Helicoverpa armigera","Pectinophora gossypiella","Earias insulana","Amrasca biguttula biguttula"]],
+["Which of the following are not fumigants? A. Aluminium phosphide; B. Carbofuran; C. Hydrogen cyanide; D. Chlorpyriphos.",["A & C Only","A & D Only","B & C Only","C & D Only"]],
+["Failure of fresh seed to germinate even under favourable weather conditions is known as:",["Secondary dormancy","Primary dormancy","Enforced dormancy","Induced dormancy"]],
+["Semidwarf wheat and rice were developed by the use of: A. Norin 10 (Rht genes); B. Taichung Native 1 (TN 1); C. Norin 10 and Taichung Native 1; D. ppd1; E. ppd2.",["A Only","B & E Only","C Only","D & E Only"]],
+["Stomata open at night in which type of plants?",["C₃","C₃ & C₄","C₄","CAM"]],
+["Match the citrus fruits with scientific names: Acid Lime, Lemon, Mandarin and Sweet Orange.",["A-I, B-II, C-IV, D-III","A-II, B-I, C-IV, D-III","A-III, B-IV, C-I, D-II","A-II, B-III, C-I, D-IV"]],
+["A good typical farm should have which characteristics? A. Balanced combination of enterprises; B. Efficient marketing facilities; C. Efficient use of resources; D. Only old agricultural methods; E. Farmer's knowledge, training and experience.",["A, B, C and E Only","A, B, C and D Only","A and B Only","B, C and D Only"]],
+["Match the weeds with their host crop/parasitism: Orobanche spp, Striga asiatica, Cuscuta campestris and Loranthus longiflorus.",["A-IV, B-II, C-I, D-III","A-IV, B-I, C-II, D-III","A-II, B-I, C-III, D-IV","A-III, B-IV, C-II, D-I"]],
+["The major functions of replication in experimental designs are: A. Estimate experimental error; B. Reduce experimental error; C. Increase experimental error; D. Group homogeneous units into blocks; E. Random allocation of treatments.",["A, B and C Only","C and D Only","A and B Only","D and E Only"]],
+["Which of the following have nuclear family composition?",["Husband, wife, grandfather","Husband, wife, unmarried children","Husband, wife, married children","Husband, wife, son-in-law, brother-in-law"]],
+["Match the fertilizers with their nitrogen content: Ammonium Chloride, Ammonium Nitrate, Urea and Ammonium Sulphate.",["A-I, B-II, C-III, D-IV","A-I, B-IV, C-II, D-III","A-II, B-III, C-I, D-IV","A-IV, B-II, C-I, D-III"]],
+["Which one of the following is not included in Regolith?",["A-horizons","B-horizons","C-horizons","Bed Rock"]],
+["'Santa Rosa' is a variety of:",["Apple","Peach","Pear","Plum"]],
+["Arrange the order of events in the production of phenotype by a gene: A. Protein; B. Phenotype; C. Gene; D. RNA.",["C, D, B, A","A, B, D, C","C, D, A, B","D, C, B, A"]],
+["Magnesium deficiency in crop plants leads to: A. Chlorosis of older leaves; B. Interveinal chlorosis; C. Dead necrotic patches; D. Premature leaf fall.",["A Only","B & C Only","B Only","C & D Only"]],
+["The classification of fungi is based mainly on:",["Structure of vegetative mycelium","Sexual reproductive phase","Asexual stage","Both mycelial structure and sexual stages"]],
+["Backcross breeding method is useful for improvement of:",["Highly heritable traits","Polygenic traits","Low heritable traits","Environmentally influenced traits"]],
+["What is the smallest perfect F₂ population size when four genes are segregating?",["64","1024","256","16"]],
+["Assertion: Farmyard manure (FYM) is a bulky organic manure. Reason: Bulky organic manures are relatively low in nutrient content per unit quantity.",["Both A and R are correct and R is the correct explanation of A.","Both A and R are correct but R is NOT the correct explanation of A.","A is correct but R is not correct.","A is not correct but R is correct."]],
+["Match wheat diseases with pathogens: Loose smut, Karnal bunt, Powdery mildew and Leaf rust.",["A-III, B-IV, C-I, D-II","A-IV, B-III, C-I, D-II","A-IV, B-I, C-III, D-II","A-I, B-II, C-IV, D-III"]],
+["As per Hardy-Weinberg Law, in a random mating population, what is the frequency of AA genotypes from a cross of Aa (2pq) × Aa (2pq)?",["2p²q²","2p³q","p²q²","2pq³"]],
+["Match extension programmes with years: Lab to Land Programme, Etawah Pilot Project, Grow More Food Campaign and National Food Security Mission.",["A-III, B-I, C-IV, D-II","A-I, B-III, C-IV, D-II","A-I, B-II, C-III, D-IV","A-III, B-IV, C-I, D-II"]],
+["The practice of rearing honey bees is known as:",["Sericulture","Silviculture","Apiculture","Olericulture"]],
+["Arrange the correct sequence of seed classes for a five-generation model of vegetable seed production: A. Foundation Seed Stage-II; B. Breeder Seed; C. Foundation Seed Stage-I; D. Certified Seed Stage-II; E. Certified Seed Stage-I.",["B, C, A, E, D","A, B, C, D, E","B, A, C, D, E","C, D, A, B, E"]],
+["Interveinal chlorosis of younger leaves is a deficiency symptom of:",["Mg","S","Fe","Cu"]],
+["Arrange the minerals from very low to very high weatherability: A. Zircon; B. Muscovite; C. Apatite; D. Olivine.",["A, B, C, D","B, C, D, A","D, C, B, A","C, B, A, D"]],
+["What is the planting ratio for hybrid seed production in brinjal crop (Male:Female)?",["1:8","1:5","1:2","1:3"]],
+["Which one is a commonly used rootstock for commercial guava crop?",["Dog Ridge","Kainth","L-49","Rayan"]],
+["What is the formula of Net Capital Ratio?",["Current assets / Current liabilities","Total expenses / Gross income","Total assets / Total liabilities","Fixed expenses / Gross income"]],
+["Cellular respiration occurs in which cell organelle?",["Mitochondria","Chloroplast","Endoplasmic reticulum","Microtubules"]],
+["Match chromosomal aberrations with chromosome number: Nullisomic, Monosomic, Trisomic and Tetrasomic.",["A-II, B-IV, C-I, D-III","A-I, B-III, C-II, D-IV","A-III, B-IV, C-I, D-II","A-I, B-II, C-IV, D-III"]],
+["Assertion: Horizontal resistance is durable as it is non-race specific. Reason: Race-specific resistance puts pressure on the pathogen to evolve more virulent races.",["Both A and R are correct and R is the correct explanation of A.","Both A and R are correct but R is NOT the correct explanation of A.","A is correct but R is not correct.","A is not correct but R is correct."]],
+["Arrange seed production stages in sequence: A. Certified Seed; B. Breeder Seed; C. Nucleus Seed; D. Foundation Seed.",["B, C, D, A","B, C, A, D","C, B, D, A","C, D, B, A"]],
+["Match rivers with their origins: Ganga, Kaveri, Koshi and Narmada.",["A-II, B-III, C-I, D-IV","A-I, B-II, C-III, D-IV","A-III, B-I, C-II, D-IV","A-IV, B-III, C-I, D-II"]],
+["Match scientists with discoveries: Yule, Watson & Crick, Jacob & Monod and Fleming.",["A-II, B-III, C-I, D-IV","A-III, B-IV, C-I, D-II","A-II, B-III, C-IV, D-I","A-III, B-I, C-II, D-IV"]],
+["Parentage of mango variety Pusa Arunima is:",["Neelum × Dashehari","Dashehari × Neelum","Amrapali × Sensation","Ratna × Alphonso"]],
+["Arrange growth stages of wheat from germination to maturity: A. Booting; B. Crown root initiation; C. Anthesis; D. Grain filling.",["B, A, D, C","B, A, C, D","A, B, D, C","C, A, B, D"]],
+["Boron-tolerant crops are: A. Lemon; B. Blackberry; C. Cotton; D. Asparagus.",["A and B Only","B and C Only","C and D Only","A, B and D Only"]],
+["Match methods with developers: Pureline theory, Stratified mass selection, Ear-to-row method and Progeny test.",["A-I, B-III, C-II, D-IV","A-III, B-I, C-IV, D-II","A-III, B-IV, C-II, D-I","A-IV, B-III, C-I, D-II"]],
+["The word 'Agronomy' is derived from:",["Latin","Greek","American","Anglo"]],
+["Arrange the life cycle of Lac insect: A. Lac secretion; B. Male fertilizes female; C. Egg; D. Covering of twigs; E. Nymph.",["A, E, B, D, C","B, C, A, D, E","C, E, A, D, B","E, D, B, A, C"]],
+["Guava, also known as poor man's apple. Which statements are true? A. Also called apple of the tropics. B. May contain about five times the vitamin C of an orange. C. Grows successfully in soils up to pH 8.5. D. Grows successfully in temperate region up to 4500 m above mean sea level. E. Best quality guavas in India are produced in Allahabad and adjoining areas.",["A, B & E Only","B, C & D Only","A, B, C & E Only","A, C & D Only"]],
+["Assertion: Result demonstration motivates adoption of a new practice by showing its distinctive superior result. Reason: Result demonstration stimulates farmers to try new innovations themselves.",["Both A and R are correct and R is the correct explanation of A.","Both A and R are correct but R is NOT the correct explanation of A.","A is correct but R is not correct.","A is not correct but R is correct."]],
+["Post-emergence herbicides used for controlling broad-leaved weeds in wheat are: A. 2,4-D; B. Metsulfuron-methyl; C. Clodinafop-propargyl; D. Pendimethalin.",["A and D Only","A and B Only","A and C Only","A, B and C Only"]],
+["Which is a dwarf mutant of papaya having 1 metre plant height, evolved by treating seed with gamma irradiation?",["Pusa Nanha","Pusa Majesty","Pusa Dwarf","Arka Surya"]],
+["Which of the following is an example of polycyclic pathogen? A. Pythium species; B. Phytophthora infestans; C. Ustilago hordei; D. Ustilago segetum tritici.",["A Only","B Only","A & B Only","C & D Only"]],
+["Arrange crops in a sequence of higher to lower seed rate requirement: A. Linseed; B. Wheat; C. Mustard; D. Chickpea.",["B, D, C, A","D, B, C, A","B, D, A, C","A, B, C, D"]],
+["Match flower crops with varieties: Marigold, Rose, Chrysanthemum and Gladiolus.",["A-I, B-II, C-III, D-IV","A-IV, B-II, C-III, D-I","A-II, B-I, C-III, D-IV","A-III, B-IV, C-II, D-I"]],
+["Assertion: The correlation coefficient r is known as Pearson's correlation coefficient. Reason: It was developed by Karl Pearson.",["Both A and R are correct and R is the correct explanation of A.","Both A and R are correct but R is NOT the correct explanation of A.","A is correct but R is not correct.","A is not correct but R is correct."]],
+["Match grape varieties with training systems: Thompson Seedless, Beauty Seedless, Anab-e-Shahi and Sharad Seedless.",["A-I, B-II, C-III, D-IV","A-I, B-III, C-I, D-IV","A-IV, B-I, C-II, D-III","A-III, B-IV, C-I, D-II"]],
+["ICAR - Central Institute of Agricultural Engineering (CIAE) was established at Bhopal in:",["1985","1976","1990","2001"]],
+["Assertion: Cost A₁ includes 16 items cost. Reason: It is Cost A₂ plus imputed rental value of own land and imputed interest on owned fixed capital.",["Both A and R are correct and R is the correct explanation of A.","Both A and R are correct but R is NOT the correct explanation of A.","A is correct but R is not correct.","A is not correct but R is correct."]],
+["Assertion: The Uruguay Round of the General Agreement on Trade and Tariff was concluded in 1994. Reason: It led to establishment of WTO on 1 January 1995.",["Both A and R are correct and R is the correct explanation of A.","Both A and R are correct but R is NOT the correct explanation of A.","A is correct but R is not correct.","A is not correct but R is correct."]],
+["In case of resistance, the rate of reproduction of a plant pathogen will be:",["r = 0","r = 1","r = 0–1","r > 1"]],
+["Characteristic features of mitotic metaphase are: A. Each chromosome is unpaired; B. 2n chromosomes are seen; C. Each bivalent has four chromatids; D. Centromeres lie on the equatorial plate; E. Homologous chromosomes form bivalents.",["B & E Only","A, B & D Only","A, B & E Only","A, D & E Only"]],
+["Arrange crops in a sequence of lower to higher water requirement: A. Rice; B. Wheat; C. Pea; D. Cotton.",["C, B, D, A","A, B, C, D","B, C, D, A","D, C, B, A"]],
+["In the universal soil loss equation A = R×K×LS×C×P, alphabet K denotes:",["Erosion Control Factor","Soil Erodability Factor","Rainfall Erosivity Factor","Slope Length Factor"]],
+["Match herbicides with modes of action: Metribuzin, Glyphosate, Sulfosulfuron and Clodinafop-propargyl.",["A-I, B-II, C-III, D-IV","A-II, B-I, C-IV, D-III","A-IV, B-I, C-II, D-III","A-II, B-IV, C-I, D-III"]],
+["The instrument used for measuring cloud height is called:",["Ceilometer","Assmann psychrometer","Anemometer","Pyrgeometer"]],
+["Red rot disease of sugarcane is caused by:",["Phytoplasma","Colletotrichum falcatum","Fusarium sacchari","Sugarcane mosaic virus"]],
+["A relationship in which an increase in one variable causes an increase in the other variable is known as:",["Negative Correlation","Positive Correlation","Inverse Correlation","Independent"]],
+["Assertion: Tetrazolium test determines viability of seeds of certain species which germinate slowly or show high dormancy. Reason: Living cells are made visible by reduction of an indicator dye (2,3,5 triphenyl tetrazolium chloride).",["Both A and R are correct and R is the correct explanation of A.","Both A and R are correct but R is NOT the correct explanation of A.","A is correct but R is not correct.","A is not correct but R is correct."]]
+
+];
+
+// Answer key from the uploaded Word document.
+// Values are option numbers: 1, 2, 3 or 4.
+// Question 15 is dropped (0).
+
+const answerKey = [
+1,4,1,3,4,2,1,4,3,4,
+3,3,3,2,0,2,3,4,3,1,
+2,3,2,4,4,4,3,2,4,1,
+3,1,2,3,4,3,1,3,1,2,
+3,3,1,3,2,3,1,3,3,2,
+3,3,2,3,3,1,2,1,3,3,
+1,1,3,2,3,1,3,2,1,2,
+3,1,2,2,1
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let secondsLeft = 90 * 60;
+let timerInterval = null;
+let startTime = null;
+let submitted = false;
+
+function startTest(){
+  document.getElementById("instructions").style.display="none";
+  document.getElementById("testArea").style.display="block";
+  startTime = Date.now();
+  renderPalette();
+  renderQuestion();
+  updateCounts();
+
+  timerInterval = setInterval(()=>{
+    secondsLeft--;
+    updateTimer();
+
+    if(secondsLeft <= 0){
+      clearInterval(timerInterval);
+      submitTest(true);
+    }
+  },1000);
+}
+
+function updateTimer(){
+  let m = Math.floor(secondsLeft/60);
+  let s = secondsLeft%60;
+  document.getElementById("timer").textContent =
+    String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+
+function renderQuestion(){
+  const q = questions[current];
+
+  document.getElementById("progress").textContent =
+    (current+1)+" / "+questions.length;
+
+  document.getElementById("questionNumber").textContent =
+    "QUESTION "+(current+1)+(answerKey[current]===0?" — DROPPED":"");
+
+  document.getElementById("questionText").textContent=q[0];
+
+  const area=document.getElementById("options");
+  area.innerHTML="";
+
+  q[1].forEach((option,index)=>{
+    const label=document.createElement("label");
+    label.className="option";
+
+    if(answers[current]===index) label.classList.add("selected");
+
+    const radio=document.createElement("input");
+    radio.type="radio";
+    radio.name="answer";
+    radio.value=index;
+    radio.checked=(answers[current]===index);
+    radio.addEventListener("change",()=>{
+      answers[current]=index;
+      renderQuestion();
+      renderPalette();
+      updateCounts();
+    });
+
+    const text=document.createElement("span");
+    text.textContent=(index+1)+". "+option;
+
+    label.appendChild(radio);
+    label.appendChild(text);
+    area.appendChild(label);
+  });
+
+  renderPalette();
+}
+
+function renderPalette(){
+  const palette=document.getElementById("palette");
+  palette.innerHTML="";
+
+  questions.forEach((q,index)=>{
+    const btn=document.createElement("button");
+    btn.textContent=index+1;
+
+    if(index===current) btn.classList.add("current");
+    if(answers[index]!==null) btn.classList.add("answered");
+    if(answerKey[index]===0) btn.classList.add("dropped");
+
+    btn.onclick=()=>{
+      current=index;
+      renderQuestion();
+    };
+
+    palette.appendChild(btn);
+  });
+}
+
+function updateCounts(){
+  const attempted=answers.filter(a=>a!==null).length;
+  const unanswered=questions.length-attempted;
+
+  document.getElementById("attemptedTop").textContent=attempted;
+  document.getElementById("remainingTop").textContent=unanswered;
+  document.getElementById("attemptedSide").textContent=attempted;
+  document.getElementById("unansweredSide").textContent=unanswered;
+}
+
+function nextQuestion(){
+  if(current<questions.length-1){
+    current++;
+    renderQuestion();
+  }
+}
+
+function previousQuestion(){
+  if(current>0){
+    current--;
+    renderQuestion();
+  }
+}
+
+function clearAnswer(){
+  answers[current]=null;
+  renderQuestion();
+  updateCounts();
+}
+
+function confirmSubmit(){
+  const unanswered=answers.filter(a=>a===null).length;
+
+  if(!confirm(
+    "You have "+unanswered+" unanswered questions.\n\nAre you sure you want to submit the test?"
+  )) return;
+
+  submitTest(false);
+}
+
+function submitTest(autoSubmit){
+  if(submitted) return;
+  submitted=true;
+
+  clearInterval(timerInterval);
+
+  const elapsed=Math.floor((Date.now()-startTime)/1000);
+  const evaluated=74;
+
+  let attempted=0;
+  let correct=0;
+  let wrong=0;
+  let missed=0;
+
+  for(let i=0;i<questions.length;i++){
+    if(answerKey[i]===0) continue;
+
+    if(answers[i]===null){
+      missed++;
+    }else{
+      attempted++;
+
+      if(answers[i]+1===answerKey[i]){
+        correct++;
+      }else{
+        wrong++;
+      }
+    }
+  }
+
+  const score=(correct/evaluated)*100;
+  const accuracy=attempted===0?0:(correct/attempted)*100;
+
+  document.getElementById("testArea").style.display="none";
+  document.getElementById("resultArea").style.display="block";
+
+  document.getElementById("resultMessage").textContent =
+    autoSubmit
+    ? "Time is over. Your test has been submitted automatically."
+    : "Your test has been submitted successfully.";
+
+  document.getElementById("rAttempted").textContent=attempted;
+  document.getElementById("rMissed").textContent=missed;
+  document.getElementById("rCorrect").textContent=correct;
+  document.getElementById("rWrong").textContent=wrong;
+  document.getElementById("rScore").textContent=score.toFixed(2)+"%";
+  document.getElementById("rAccuracy").textContent=accuracy.toFixed(2)+"%";
+
+  const minutes=Math.floor(elapsed/60);
+  const seconds=elapsed%60;
+
+  document.getElementById("rTime").textContent=
+    String(minutes).padStart(2,"0")+":"+
+    String(seconds).padStart(2,"0");
+
+  showReview();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showReview(){
+  const review=document.getElementById("review");
+  review.innerHTML="";
+
+  questions.forEach((q,index)=>{
+    const correctNumber=answerKey[index];
+    const userAnswer=answers[index];
+
+    const box=document.createElement("div");
+    box.className="review-item";
+
+    const heading=document.createElement("h3");
+    heading.textContent="Question "+(index+1);
+    box.appendChild(heading);
+
+    const stem=document.createElement("p");
+    stem.textContent=q[0];
+    box.appendChild(stem);
+
+    if(correctNumber===0){
+      const dropped=document.createElement("p");
+      dropped.className="dropped-text";
+      dropped.textContent="Dropped question — not included in scoring.";
+      box.appendChild(dropped);
+    }else{
+      let status="";
+
+      if(userAnswer===null){
+        status="Not attempted";
+      }else if(userAnswer+1===correctNumber){
+        status="Correct";
+      }else{
+        status="Incorrect";
+      }
+
+      const statusText=document.createElement("p");
+      statusText.className=
+        status==="Correct"?"correct":
+        status==="Incorrect"?"wrong":"missed";
+
+      statusText.textContent=status;
+      box.appendChild(statusText);
+
+      const userText=document.createElement("p");
+      userText.textContent=userAnswer===null
+        ?"Your answer: Not attempted"
+        :"Your answer: Option "+(userAnswer+1)+" — "+q[1][userAnswer];
+
+      box.appendChild(userText);
+
+      const correctText=document.createElement("p");
+      correctText.className="correct";
+      correctText.textContent=
+        "Correct answer: Option "+correctNumber+" — "+q[1][correctNumber-1];
+
+      box.appendChild(correctText);
+    }
+
+    q[1].forEach((option,indexOption)=>{
+      const line=document.createElement("div");
+      line.className="review-option";
+
+      if(correctNumber!==0 && indexOption+1===correctNumber){
+        line.classList.add("right-answer");
+      }
+
+      if(correctNumber!==0 && userAnswer===indexOption &&
+         userAnswer+1!==correctNumber){
+        line.classList.add("user-wrong");
+      }
+
+      line.textContent=(indexOption+1)+". "+option;
+      box.appendChild(line);
+    });
+
+    review.appendChild(box);
+  });
+}
+
+</script>
+</body>
+</html>
