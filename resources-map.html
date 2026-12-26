@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Village Resources Map | Adarsh Gram Derhgaon</title>
+  <meta name="description" content="Explore and contribute information about public resources and facilities in Derhgaon village, Bihar.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <style>
+    /* Page-specific styles only. Existing style.css remains unchanged. */
+    .vr-page { max-width: 1200px; margin: 0 auto; padding: 25px 16px 45px; }
+    .vr-heading { text-align:center; color:#1e6f5c; margin:15px 0 8px; }
+    .vr-intro { text-align:center; color:#555; margin:0 auto 22px; max-width:760px; }
+    #villageResourceMap { width:100%; height:520px; border:1px solid #ddd; border-radius:12px; z-index:1; }
+    .vr-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:9px; margin:18px 0; }
+    .vr-legend span { background:#eef7f2; padding:8px 12px; border-radius:8px; font-size:13px; }
+    .vr-layout { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr); gap:20px; margin-top:24px; align-items:start; }
+    .vr-panel { background:#fff; border:1px solid #e3e3e3; border-radius:12px; padding:20px; box-shadow:0 3px 12px rgba(0,0,0,.05); min-width:0; }
+    .vr-panel h3 { color:#1e6f5c; margin:0 0 14px; }
+    .vr-panel label { display:block; margin:13px 0 6px; font-weight:600; }
+    .vr-panel input, .vr-panel select, .vr-panel textarea { width:100%; box-sizing:border-box; padding:11px; border:1px solid #ccc; border-radius:7px; font:inherit; background:#fff; }
+    .vr-panel textarea { min-height:90px; resize:vertical; }
+    .vr-btn { display:inline-block; border:0; border-radius:7px; padding:11px 16px; margin:12px 6px 0 0; background:#1e6f5c; color:#fff; font-weight:600; cursor:pointer; }
+    .vr-btn:hover { background:#145c4a; }
+    .vr-btn:disabled { opacity:.6; cursor:not-allowed; }
+    #resourceMessage { min-height:22px; margin-top:12px; font-weight:600; overflow-wrap:anywhere; }
+    #photoPreview img { display:block; max-width:190px; max-height:150px; object-fit:cover; border-radius:8px; margin-top:10px; }
+    .vr-card { border:1px solid #e1e1e1; border-radius:9px; padding:13px; margin:12px 0; overflow-wrap:anywhere; }
+    .vr-card h4 { color:#1e6f5c; margin:0 0 7px; }
+    .vr-card img { display:block; width:100%; max-width:250px; max-height:180px; object-fit:cover; border-radius:8px; margin-top:9px; }
+    .vr-muted { color:#666; font-size:13px; }
+    .vr-count { text-align:center; color:#555; margin:12px 0; }
+    .leaflet-popup-content img { max-width:190px; max-height:130px; display:block; margin-top:8px; border-radius:6px; }
+    @media(max-width:760px) {
+      .vr-layout { grid-template-columns:1fr; }
+      #villageResourceMap { height:390px; }
+      .vr-panel { padding:15px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- SAME HEADER / NAVBAR AS index.html -->
+  <nav>
+    <div class="nav-left">
+      <img src="hero6.png" alt="Derhgaon Logo">
+      <h2>DERHGAON</h2>
+    </div>
+    <ul>
+      <li><a href="index.html#home">Home</a></li>
+      <li><a href="index.html#profile">Profile</a></li>
+      <li class="dropdown">
+        <a href="#">Facilities ▼</a>
+        <ul class="dropdown-menu">
+          <li><a href="private.html">Private Facilities</a></li>
+          <li><a href="public.html">Public Facilities</a></li>
+        </ul>
+      </li>
+      <li><a href="index.html#demography">Population</a></li>
+      <li class="dropdown">
+        <a href="#">politics ▼</a>
+        <ul class="dropdown-menu">
+          <li><a href="local.html">local politics</a></li>
+        </ul>
+      </li>
+      <li><a href="index.html#transport">Transport</a></li>
+      <li><a href="index.html#gallery">Gallery</a></li>
+      <li><a href="index.html#COMPLAINT%20SECTION">Complaint section</a></li>
+      <li><a href="financeinfo.html">Financial</a></li>
+      <li><a href="family-tree">Family Tree</a></li>
+      <li><a href="resources-map.html" aria-current="page">Village Resources Map</a></li>
+    </ul>
+  </nav>
+
+  <div class="news-bar">
+    <marquee behavior="scroll" direction="left" scrollamount="5">
+      📢 <a href="feedback.html">Feedback for Current Representatives</a> &nbsp; | &nbsp;
+      📢 <a href="expectation.html">Expectations from Upcoming Representatives</a> &nbsp; | &nbsp;
+      📢 <a href="ideas.html">Village Development Ideas</a>
+    </marquee>
+  </div>
+
+  <main class="vr-page">
+    <h1 class="vr-heading">🗺️ Village Resources Map – Derhgaon</h1>
+    <p class="vr-intro">
+      Find public facilities in our village and help the community by adding
+      missing resources with their location and photograph.
+    </p>
+
+    <div class="vr-legend">
+      <span>🚰 Handpump</span><span>🏫 School</span><span>👶 Anganwadi</span>
+      <span>🚻 Public Toilet</span><span>🛕 Temple</span><span>🏥 Health Centre</span>
+      <span>🏛️ Panchayat Bhavan</span><span>💧 Water Tank</span><span>📍 Other</span>
+    </div>
+
+    <div id="villageResourceMap" aria-label="Interactive map of Derhgaon"></div>
+    <p class="vr-count" id="resourceCount">Loading village resources...</p>
+
+    <div class="vr-layout">
+      <section class="vr-panel">
+        <h3>➕ Add a Village Resource</h3>
+        <p class="vr-muted">Anyone can contribute. No account or login form is required.</p>
+
+        <form id="resourceForm">
+          <label for="resourceName">Resource name *</label>
+          <input id="resourceName" type="text" maxlength="100" required
+                 placeholder="e.g. Government Middle School">
+
+          <label for="resourceCategory">Category *</label>
+          <select id="resourceCategory" required>
+            <option value="">Select category</option>
+            <option>Handpump</option><option>School</option><option>Anganwadi</option>
+            <option>Public Toilet</option><option>Temple</option><option>Health Centre</option>
+            <option>Panchayat Bhavan</option><option>Water Tank</option><option>Other</option>
+          </select>
+
+          <label for="resourceDescription">Description</label>
+          <textarea id="resourceDescription" maxlength="500"
+                    placeholder="Add useful details (optional)"></textarea>
+
+          <label for="resourcePhoto">Upload photograph (optional, max 5 MB)</label>
+          <input id="resourcePhoto" type="file" accept="image/jpeg,image/png,image/webp">
+          <div id="photoPreview"></div>
+
+          <label for="resourceCoordinates">Selected map location *</label>
+          <input id="resourceCoordinates" type="text" readonly required
+                 placeholder="Click the map or use current location">
+
+          <button class="vr-btn" type="button" id="locateResource">📍 Use My Current Location</button>
+          <button class="vr-btn" type="submit" id="submitResource">Submit Resource</button>
+          <p id="resourceMessage" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="vr-panel">
+        <h3>📍 Village Resource Directory</h3>
+        <input id="resourceSearch" type="search" placeholder="Search by name or category"
+               aria-label="Search village resources">
+        <div id="resourceDirectory"><p>Loading resources...</p></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- SAME FOOTER AS index.html -->
+  <footer>
+    <p>© 2026 Derhgaon Village | Developed by Harinandan Kumar derhaon</p>
+    <div class="social-links">
+      <a href="https://www.facebook.com/adarsh.gram.derhgaon" target="_blank" rel="noopener" aria-label="Facebook">
+        <i class="fa-brands fa-facebook-f"></i>
+      </a>
+      <a href="https://www.instagram.com/kumarhari91119/" target="_blank" rel="noopener" aria-label="Instagram">
+        <i class="fa-brands fa-instagram"></i>
+      </a>
+      <a href="https://m.youtube.com/channel/UChq3w6JBBfjm73U_9Cfa4qg" target="_blank" rel="noopener" aria-label="YouTube">
+        <i class="fa-brands fa-youtube"></i>
+      </a>
+      <a href="https://wa.me/+917520339597" target="_blank" rel="noopener" aria-label="WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+      </a>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, onSnapshot, serverTimestamp,
+      query, orderBy, limit
+    } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+
+    // Same Firebase project/configuration as your existing index.html
+    const firebaseConfig = {
+      apiKey: "AIzaSyCWGbXd3oLDUnB-a7p-zCCOclYvxzeJYEk",
+      authDomain: "derhgaon-a2b29.firebaseapp.com",
+      projectId: "derhgaon-a2b29",
+      storageBucket: "derhgaon-a2b29.firebasestorage.app",
+      messagingSenderId: "1001950192777",
+      appId: "1:1001950192777:web:f42b0060ee5d170c9c1258",
+      measurementId: "G-6B1SHRHH19"
+    };
+
+    // Add your Cloudinary values after creating an unsigned upload preset.
+    const CLOUDINARY_NAME = "zbgalhqw";
+    const CLOUDINARY_PRESET = "adarsh gram derhgaon";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const authReady = signInAnonymously(auth);
+
+    const resourcesRef = collection(db, "villageResources");
+
+    // Approximate initial view only. Contributors select exact points by clicking the map.
+    // Update this centre after confirming the exact village coordinates.
+    const map = L.map("villageResourceMap").setView([25.00, 84.10], 15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(map);
+
+    const markers = L.layerGroup().addTo(map);
+    let selectedLat = null;
+    let selectedLng = null;
+    let selectionMarker = null;
+    let allResources = [];
+
+    const $ = id => document.getElementById(id);
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[ch]));
+
+    function chooseLocation(lat, lng) {
+      selectedLat = lat;
+      selectedLng = lng;
+      $("resourceCoordinates").value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+      if (selectionMarker) map.removeLayer(selectionMarker);
+      selectionMarker = L.marker([lat, lng]).addTo(map)
+        .bindPopup("Selected resource location").openPopup();
+    }
+
+    map.on("click", event => chooseLocation(event.latlng.lat, event.latlng.lng));
+
+    $("locateResource").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        $("resourceMessage").textContent = "Geolocation is not supported by this browser.";
+        return;
+      }
+      $("resourceMessage").textContent = "Getting your location...";
+      navigator.geolocation.getCurrentPosition(
+        position => {
+          const { latitude, longitude } = position.coords;
+          map.setView([latitude, longitude], 18);
+          chooseLocation(latitude, longitude);
+          $("resourceMessage").textContent = "Location selected. Please verify the pin.";
+        },
+        error => {
+          $("resourceMessage").textContent =
+            error.code === 1 ? "Please allow location permission." : "Could not get location. You can click the map instead.";
+        },
+        { enableHighAccuracy: true, timeout: 15000 }
+      );
+    });
+
+    $("resourcePhoto").addEventListener("change", event => {
+      const file = event.target.files[0];
+      const preview = $("photoPreview");
+      preview.replaceChildren();
+      if (!file) return;
+      const allowed = ["image/jpeg", "image/png", "image/webp"];
+      if (!allowed.includes(file.type) || file.size > 5 * 1024 * 1024) {
+        alert("Choose a JPG, PNG or WEBP image up to 5 MB.");
+        event.target.value = "";
+        return;
+      }
+      const img = document.createElement("img");
+      img.alt = "Selected photo preview";
+      img.src = URL.createObjectURL(file);
+      preview.appendChild(img);
+    });
+
+    async function uploadPhoto(file) {
+      if (!file) return "";
+      if (CLOUDINARY_NAME === "zbgalhqw" ||
+          CLOUDINARY_PRESET === "adarsh gram derhgaon") {
+        throw new Error("Photo upload is not configured yet. Add your Cloudinary Cloud Name and Upload Preset.");
+      }
+      const body = new FormData();
+      body.append("file", file);
+      body.append("upload_preset", CLOUDINARY_PRESET);
+      const response = await fetch(
+        `https://api.cloudinary.com/v1_1/${encodeURIComponent(CLOUDINARY_NAME)}/image/upload`,
+        { method: "POST", body }
+      );
+      if (!response.ok) throw new Error("Photo upload failed. Check Cloudinary settings.");
+      const result = await response.json();
+      return result.secure_url || "";
+    }
+
+    $("resourceForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = $("submitResource");
+      const message = $("resourceMessage");
+      const name = $("resourceName").value.trim();
+      const category = $("resourceCategory").value;
+      const description = $("resourceDescription").value.trim();
+      const photo = $("resourcePhoto").files[0];
+
+      if (!name || !category) {
+        message.textContent = "Please enter the resource name and category.";
+        return;
+      }
+      if (selectedLat === null || selectedLng === null) {
+        message.textContent = "Please click the map or use your current location to select a pin.";
+        return;
+      }
+      if (photo && (!["image/jpeg","image/png","image/webp"].includes(photo.type) ||
+                    photo.size > 5 * 1024 * 1024)) {
+        message.textContent = "Photo must be JPG, PNG or WEBP and no larger than 5 MB.";
+        return;
+      }
+
+      button.disabled = true;
+      message.textContent = "Submitting resource...";
+      try {
+        await authReady;
+        const photoURL = await uploadPhoto(photo);
+        await addDoc(resourcesRef, {
+          name, category, description,
+          latitude: selectedLat,
+          longitude: selectedLng,
+          photoURL,
+          createdAt: serverTimestamp()
+        });
+        message.textContent = "Thank you! Your resource has been added to the village map.";
+        $("resourceForm").reset();
+        $("photoPreview").replaceChildren();
+        selectedLat = null;
+        selectedLng = null;
+        $("resourceCoordinates").value = "";
+        if (selectionMarker) {
+          map.removeLayer(selectionMarker);
+          selectionMarker = null;
+        }
+      } catch (error) {
+        console.error("Resource submission error:", error);
+        message.textContent = error.message || "Could not submit. Please try again.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    function renderDirectory() {
+      const term = $("resourceSearch").value.trim().toLowerCase();
+      const directory = $("resourceDirectory");
+      directory.replaceChildren();
+
+      const matches = allResources.filter(item =>
+        String(item.name || "").toLowerCase().includes(term) ||
+        String(item.category || "").toLowerCase().includes(term)
+      );
+
+      if (!matches.length) {
+        directory.textContent = term ? "No matching resources found." : "No resources added yet. Be the first contributor!";
+        return;
+      }
+
+      matches.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "vr-card";
+        const photo = item.photoURL
+          ? `<img src="${escapeHTML(item.photoURL)}" alt="${escapeHTML(item.name)}" loading="lazy" referrerpolicy="no-referrer">`
+          : "";
+        card.innerHTML = `
+          <h4>${escapeHTML(item.name)}</h4>
+          <p><b>Category:</b> ${escapeHTML(item.category)}</p>
+          ${item.description ? `<p>${escapeHTML(item.description)}</p>` : ""}
+          ${photo}
+          <button class="vr-btn" type="button">View on map</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          map.setView([item.latitude, item.longitude], 18);
+          const marker = markers.getLayers().find(layer =>
+            layer.options.resourceId === item.id
+          );
+          if (marker) marker.openPopup();
+          $("villageResourceMap").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        directory.appendChild(card);
+      });
+    }
+
+    $("resourceSearch").addEventListener("input", renderDirectory);
+
+    try {
+      await authReady;
+      const resourcesQuery = query(resourcesRef, orderBy("createdAt", "desc"), limit(300));
+      onSnapshot(resourcesQuery, snapshot => {
+        markers.clearLayers();
+        allResources = [];
+
+        snapshot.forEach(docSnap => {
+          const data = docSnap.data();
+          const lat = Number(data.latitude);
+          const lng = Number(data.longitude);
+          if (!Number.isFinite(lat) || !Number.isFinite(lng) ||
+              Math.abs(lat) > 90 || Math.abs(lng) > 180) return;
+
+          const item = { id: docSnap.id, ...data, latitude: lat, longitude: lng };
+          allResources.push(item);
+
+          const photo = item.photoURL
+            ? `<img src="${escapeHTML(item.photoURL)}" alt="${escapeHTML(item.name)}">`
+            : "";
+          const popup = `
+            <strong>${escapeHTML(item.name)}</strong>
+            <p>${escapeHTML(item.category)}</p>
+            ${item.description ? `<p>${escapeHTML(item.description)}</p>` : ""}
+            ${photo}
+          `;
+          const marker = L.marker([lat, lng]).bindPopup(popup);
+          marker.options.resourceId = item.id;
+          marker.addTo(markers);
+        });
+
+        $("resourceCount").textContent = `${allResources.length} village resource(s) shown`;
+        renderDirectory();
+      }, error => {
+        console.error("Resource loading error:", error);
+        $("resourceDirectory").textContent = "Could not load resources. Check Firestore rules and internet connection.";
+        $("resourceCount").textContent = "Resources could not be loaded.";
+      });
+    } catch (error) {
+      console.error("Firebase anonymous authentication failed:", error);
+      $("resourceMessage").textContent = "Firebase connection failed. Please try again later.";
+      $("resourceDirectory").textContent = "Unable to connect to the resource database.";
+    }
+  </script>
+</body>
+</html>
